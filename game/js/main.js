@@ -125,11 +125,6 @@ export function bootLanternGame() {
     sound.ensureContext();
     const pt = toSceneCoords(e.clientX, e.clientY);
 
-    if (dialogue.isTyping()) {
-      dialogue.handleAdvance();
-      return;
-    }
-
     if (pt.y >= renderer.sceneBottom) return;
 
     const spot = findHotspotAt(hotspots, pt.x, pt.y);
@@ -148,8 +143,8 @@ export function bootLanternGame() {
       return;
     }
 
-    // Clicked open street: walk there (and clear selection if clicking ground)
-    if (dialogue.isActive()) {
+    // Clicked open street: walk there immediately (fast-forward typing if active)
+    if (dialogue.isTyping()) {
       dialogue.handleAdvance();
     }
     if (pt.y >= 540) {
@@ -158,6 +153,8 @@ export function bootLanternGame() {
       pip.walkTo(pt.x);
     } else if (state.selectedItemId) {
       inventory.clearSelection();
+    } else if (dialogue.isActive()) {
+      dialogue.handleAdvance();
     }
   });
 
@@ -223,6 +220,9 @@ export function bootLanternGame() {
     pip.update(dt);
     dialogue.update(dt);
     renderer.update(dt, state);
+    if (state.endingReached && state.endingProgress >= 1 && !endingBanner.classList.contains('is-visible')) {
+      showEndingBanner();
+    }
     renderer.render(state, pip, hotspots, hoveredSpot, pointer);
 
     requestAnimationFrame(frame);

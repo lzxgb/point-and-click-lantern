@@ -1055,8 +1055,8 @@ export class SceneRenderer {
           }
         : null;
       const label = hoveredSpot.getHoverText(selected);
-      const tx = Math.max(130, Math.min(this.width - 130, pointer.x));
-      const ty = Math.max(58, Math.min(this.sceneBottom - 26, pointer.y - 26));
+      const tx = hoveredSpot.rect.x + hoveredSpot.rect.w / 2;
+      const ty = Math.max(58, hoveredSpot.rect.y - 18);
       this.drawLabelPill(ctx, tx, ty, label, true);
     }
   }
