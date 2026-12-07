@@ -1,5 +1,373 @@
-html, body {
+/* Styles for The Last Lantern of Foghill — self-contained, zero external fonts or assets. */
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+}
+
+html,
+body {
   margin: 0;
   padding: 0;
-  background: #0d1321;
+  width: 100%;
+  height: 100%;
+  background: #090e1a;
+  color: #f4ebd4;
+  font-family: Georgia, "Times New Roman", serif;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#game-stage {
+  position: relative;
+  width: min(100vw, calc(100vh * 4 / 3));
+  max-width: 1280px;
+  aspect-ratio: 4 / 3;
+  background: #0d1527;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.72);
+  overflow: hidden;
+  cursor: default;
+}
+
+/* Custom SVG cursors encoded inline as data URIs (offline compliant) */
+#game-stage.cursor-hotspot canvas {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Ccircle cx='13' cy='13' r='8' fill='rgba(255,224,125,0.28)' stroke='%23ffe07d' stroke-width='2.5'/%3E%3Cpath d='M19 19 L28 28' stroke='%23ffe07d' stroke-width='3.5' stroke-linecap='round'/%3E%3C/svg%3E") 12 12, pointer;
+}
+
+#game-stage.cursor-use canvas {
+  cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='32' height='32' viewBox='0 0 32 32'%3E%3Cpolygon points='16,2 20,12 30,16 20,20 16,30 12,20 2,16 12,12' fill='%23ffe07d' stroke='%23251710' stroke-width='2'/%3E%3C/svg%3E") 16 16, crosshair;
+}
+
+#scene {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Top HUD bar */
+#top-hud {
+  position: absolute;
+  top: 12px;
+  left: 16px;
+  right: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.hud-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.title-crest {
+  background: rgba(15, 22, 37, 0.84);
+  border: 1.5px solid #c99a4b;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-size: 14px;
+  font-weight: bold;
+  letter-spacing: 0.4px;
+  color: #f8de9d;
+}
+
+.objective-pill {
+  background: rgba(15, 22, 37, 0.78);
+  border: 1px solid rgba(154, 176, 204, 0.45);
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  color: #d6e2f2;
+}
+
+.hud-controls {
+  display: flex;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  background: rgba(18, 26, 44, 0.88);
+  border: 1.5px solid #6e87a8;
+  border-radius: 999px;
+  color: #e4edf8;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 6px 13px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.hud-btn:hover {
+  border-color: #f5cd6d;
+  color: #fff3cc;
+}
+
+.hud-btn.is-active {
+  background: rgba(88, 62, 24, 0.92);
+  border-color: #f7cf72;
+  color: #fff2c4;
+}
+
+.hud-btn.is-muted {
+  opacity: 0.72;
+}
+
+/* Ending banner in upper sky (keeps dialogue & scene unobstructed) */
+#ending-banner {
+  position: absolute;
+  top: 66px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-8px);
+  opacity: 0;
+  pointer-events: none;
+  background: linear-gradient(180deg, rgba(28, 22, 18, 0.94), rgba(18, 22, 34, 0.94));
+  border: 2px solid #f2c664;
+  border-radius: 14px;
+  padding: 12px 26px;
+  text-align: center;
+  box-shadow: 0 12px 34px rgba(0, 0, 0, 0.55);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+}
+
+#ending-banner.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+  pointer-events: auto;
+}
+
+.ending-title {
+  font-size: 22px;
+  font-weight: bold;
+  color: #ffe394;
+  margin-bottom: 4px;
+}
+
+.ending-sub {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  color: #e6d8bd;
+  margin-bottom: 10px;
+}
+
+.restart-btn {
+  background: #d89b3c;
+  color: #1c130b;
+  border: none;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.restart-btn:hover {
+  background: #f5be62;
+}
+
+/* Bottom console: hover status + dialogue + inventory strip (y ~ 738..960) */
+#bottom-console {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 222px;
+  background: linear-gradient(180deg, #1b161a 0%, #121118 100%);
+  border-top: 3px solid #6e4e32;
+  padding: 10px 18px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+#hover-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 13px;
+  height: 22px;
+}
+
+#hover-pill {
+  color: #9cb2cf;
+  font-weight: 600;
+}
+
+#hover-pill.is-active {
+  color: #ffd97d;
+}
+
+.controls-hint {
+  color: #7d8fa8;
+  font-size: 12px;
+}
+
+#main-tray {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 376px;
+  gap: 16px;
+  min-height: 0;
+}
+
+/* Dialogue box */
+#dialogue-box {
+  background: linear-gradient(180deg, #271f20 0%, #1d181c 100%);
+  border: 2px solid #8a643d;
+  border-radius: 12px;
+  padding: 12px 16px;
+  display: flex;
+  gap: 14px;
+  align-items: center;
+  cursor: pointer;
+  position: relative;
+}
+
+#dialogue-box.is-idle {
+  border-color: #46536b;
+}
+
+#dialogue-badge {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 2.5px solid #e9b86b;
+  background: #141925;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 19px;
+  font-weight: bold;
+  flex-shrink: 0;
+}
+
+.dialogue-body {
+  flex: 1;
+  min-width: 0;
+}
+
+#dialogue-speaker {
+  font-size: 15px;
+  font-weight: bold;
+  color: #f6cf79;
+  margin-bottom: 4px;
+}
+
+#dialogue-text {
+  font-size: 17px;
+  line-height: 1.38;
+  color: #f5ebd8;
+}
+
+#dialogue-prompt {
+  position: absolute;
+  right: 14px;
+  bottom: 8px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 12px;
+  color: #d6b26f;
+}
+
+/* Inventory strip */
+#inventory-panel {
+  background: #181722;
+  border: 2px solid #6b5239;
+  border-radius: 12px;
+  padding: 8px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.inv-header {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.9px;
+  color: #bfa67e;
+}
+
+#inventory-strip {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.inv-slot {
+  position: relative;
+  background: #222334;
+  border: 2px solid #484e69;
+  border-radius: 10px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  color: #f4ebd4;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+
+.inv-slot.has-item {
+  cursor: pointer;
+  background: linear-gradient(180deg, #2d2c3f 0%, #222232 100%);
+  border-color: #8f724d;
+}
+
+.inv-slot.has-item:hover {
+  border-color: #f0c266;
+  transform: translateY(-1px);
+}
+
+.inv-slot.is-selected {
+  border-color: #ffe07d;
+  box-shadow: 0 0 0 2px rgba(255, 224, 125, 0.35), 0 0 16px rgba(255, 212, 102, 0.35);
+  background: linear-gradient(180deg, #423724 0%, #2b2419 100%);
+}
+
+.inv-slot.is-empty {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.inv-key {
+  position: absolute;
+  top: 4px;
+  left: 6px;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 10px;
+  color: #8d9cb5;
+}
+
+.inv-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+}
+
+.inv-label {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  font-weight: 600;
+  color: #f6e7c4;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.inv-empty-label {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 11px;
+  color: #6b7991;
 }

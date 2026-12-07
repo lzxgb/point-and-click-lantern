@@ -7,9 +7,50 @@
   <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-  <div id="app">
+  <main id="game-stage" aria-label="The Last Lantern of Foghill point-and-click game">
     <canvas id="scene" width="1280" height="960"></canvas>
-  </div>
+
+    <header id="top-hud">
+      <div class="hud-left">
+        <span class="title-crest">The Last Lantern of Foghill</span>
+        <span id="objective-pill" class="objective-pill">Speak with Granny Wen at the teahouse door</span>
+      </div>
+      <div class="hud-controls">
+        <button id="btn-hotspots" class="hud-btn" type="button">Hotspots (H)</button>
+        <button id="btn-sound" class="hud-btn" type="button">Sound: On</button>
+      </div>
+    </header>
+
+    <section id="ending-banner" aria-live="polite">
+      <div class="ending-title">The End — thanks for playing</div>
+      <div class="ending-sub">Foghill’s lanterns burn bright once more.</div>
+      <button id="btn-restart" class="restart-btn" type="button">Play Again</button>
+    </section>
+
+    <section id="bottom-console">
+      <div id="hover-bar">
+        <span id="hover-pill">Hover an object or click the street to walk</span>
+        <span class="controls-hint">Click to walk / interact · Keys 1–3 select items · H shows hotspots · Space advances text</span>
+      </div>
+
+      <div id="main-tray">
+        <div id="dialogue-box" role="button" tabindex="0" aria-label="Dialogue box">
+          <div id="dialogue-badge">GW</div>
+          <div class="dialogue-body">
+            <div id="dialogue-speaker">Granny Wen</div>
+            <div id="dialogue-text"></div>
+          </div>
+          <span id="dialogue-prompt"></span>
+        </div>
+
+        <aside id="inventory-panel" aria-label="Inventory">
+          <div class="inv-header">Satchel Inventory</div>
+          <div id="inventory-strip"></div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
   <script type="module" src="./js/main.js"></script>
 </body>
 </html>
